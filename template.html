@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TA001 trap map</title>
+<meta name="claude:search" content="An interactive trap-grid map for a rodent live-trapping array, drawn over a drone orthomosaic of paddy fields. Every trap location is labelled and split into one segment per night, coloured by outcome: capture (success), bait taken without capture, door triggered empty or no interaction, with rings for droppings. Zoom and pan the map, pick a night, click a trap for its record, and read trap success, outcome shares and per-night and per-line summaries. Also called a trap location map, capture-success map or field survey dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#14201d,#e8eeec);--mute:light-dark(#55635f,#9aa8a4);
+--line:light-dark(#dde3e1,#2a3431);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--chip:light-dark(#eef2f0,#1c2724);
+--o-capture:#2fd17a;--o-bait:#f2a600;--o-sprung:#3d8ff0;--o-none:#ffffff;--o-unset:#8a9592;--sign:#ff6f59;--ants:#c7b9ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(26px,3.3vw,40px);max-width:32ch}
+.sub{color:var(--lime);margin:8px 0 0;font-size:15px}
+.kpis{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:12px 36px;margin-top:18px;align-items:end}
+@media(max-width:760px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.hero b{display:block;font:700 clamp(40px,5vw,60px)/1 "Inter Tight",sans-serif}
+.hero span{color:var(--lime);font-size:14px}
+.split{display:flex;height:22px;border-radius:4px;overflow:hidden;gap:2px;background:#ffffff14}
+.split i{display:block;height:100%;min-width:3px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px}
+.keys span{display:flex;gap:6px;align-items:center}
+.keys b{font-variant-numeric:tabular-nums}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #14201d;display:inline-block}
+.sw.unset{background:transparent;border:2px dashed var(--o-unset)}
+.sw.ring{background:transparent;border:3px solid var(--sign)}
+main{padding:16px 0 40px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:12px}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.group>span{font-size:13px;color:var(--mute);margin-right:2px}
+button{font:500 14px Inter,sans-serif;color:var(--ink)}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+button:focus-visible,label.tog:focus-within,.mk:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+label.tog{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
+label.tog input{width:18px;height:18px;accent-color:var(--band)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:960px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;background:#0b0f0e;border-radius:10px;overflow:hidden;touch-action:none;user-select:none}
+.map svg{display:block;width:100%;height:auto;cursor:grab}
+.map svg.drag{cursor:grabbing}
+.map text{font-family:Inter,sans-serif;font-weight:600;fill:#fff;paint-order:stroke;stroke:#000c;pointer-events:none}
+.map text.unset{fill:#cfd6d4}
+.mk{cursor:pointer;outline:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:8px;border:0;background:#0f1513d9;color:#fff;font-size:22px;cursor:pointer}
+.zoom button.r{font-size:13px}
+.hint{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:#0f1513b3;padding:4px 8px;border-radius:4px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:#0f1513f0;color:#fff;font-size:13px;padding:8px 10px;border-radius:6px;max-width:260px;transform:translate(-50%,calc(-100% - 16px));display:none;line-height:1.45;z-index:2}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-size:18px;margin-bottom:10px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.legend li{display:flex;gap:10px;align-items:center}
+.legend em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;color:#14201d}
+#detail table{width:100%;border-collapse:collapse;font-size:13px}
+#detail td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+.small{font-size:12px;color:var(--mute)}
+.flag{color:var(--coral);font-weight:600}
+section{margin-top:36px}
+section h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+section>p{margin:0 0 16px;color:var(--mute);max-width:72ch}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:76px minmax(0,1fr) 170px;gap:12px;align-items:center;font-size:14px}
+.brow .split{height:20px;background:var(--chip)}
+.brow .v{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.brow{grid-template-columns:60px minmax(0,1fr)}.brow .v{grid-column:2}}
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th,table.list td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.list th{font-weight:600;color:var(--mute);border-top:0}
+.warn{border-left:4px solid var(--coral);padding:10px 14px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px}
+.warn ul{margin:6px 0 0;padding-left:18px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px;color:var(--mute)}
+summary{cursor:pointer;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}table.list.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}table.list.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}table.list.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1 id="finding">TA001 trap map</h1>
+  <p class="sub" id="meta"></p>
+  <div class="kpis">
+   <div class="hero"><b id="succ">–</b><span id="succNote"></span></div>
+   <div><div class="split" id="split" role="img"></div><div class="keys" id="keys"></div></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="controls">
+  <div class="group" id="sessions" role="group" aria-label="Trapping night"><span>Night</span></div>
+  <div class="group" id="layers" role="group" aria-label="Colour markers by"><span>Colour by</span></div>
+  <label class="tog"><input type="checkbox" id="ids" checked> Trap IDs</label>
+  <label class="tog"><input type="checkbox" id="rings" checked> Droppings rings</label>
+ </div>
+ <div class="mapgrid">
+  <div class="map" id="map">
+   <svg id="svg" role="group" aria-label="Drone image of the trapping grid with all trap locations">
+    <image id="photo" href="__MAPIMG__" x="0" y="0" preserveAspectRatio="none"/>
+    <g id="marks"></g>
+   </svg>
+   <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" class="r" aria-label="Fit grid">Fit</button></div>
+   <div class="hint">Scroll or pinch to zoom · drag to pan</div>
+   <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+   <div class="card"><h3 id="legendTitle">Legend</h3><ul class="legend" id="legend"></ul><p class="note" id="legendNote"></p></div>
+   <div class="card" id="detail"><h3>Trap record</h3><p class="note" style="margin:0">Click or tab to a trap to see each night's check.</p></div>
+  </aside>
+ </div>
+
+ <section>
+  <h2>Outcome by night</h2>
+  <p>Each trap-night ends in one outcome. A capture is the only success; bait taken without a capture, a door triggered with nothing inside, and no interaction are failures of different kinds.</p>
+  <div class="bars" id="nights"></div>
+ </section>
+
+ <section>
+  <h2>Outcome by bund line</h2>
+  <p>Trap-nights on each line of the grid, named by the letter in the trap ID, sorted by the share that were not "no interaction".</p>
+  <div class="bars" id="lines"></div>
+ </section>
+
+ <section>
+  <h2>Traps with interaction or rodent sign</h2>
+  <p id="tableNote">Nights selected above. Flagged remarks suggest a trap or data problem that may make the outcome unreliable.</p>
+  <div id="signsTable"></div>
+ </section>
+
+ <section id="dq" hidden>
+  <h2>Data checks</h2>
+  <div class="warn" id="dqBody"></div>
+ </section>
+</main>
+<footer><div class="wrap">
+ <span id="src"></span>
+ <details><summary>How the numbers are worked out</summary>
+ <p>Each trap-night takes the first outcome that applies: capture (individuals &gt; 0 or animal in trap), bait taken without capture, door triggered without capture, no interaction. Trap success = individuals captured ÷ corrected trap-nights × 100, where corrected trap-nights subtract half a night for each trap found triggered without a capture (Nelson &amp; Clark 1973). Droppings = a remark mentioning faeces or droppings, not "no signs". Ants = a remark mentioning ants. Flagged = a remark about a trap issue, missing bait, replacement or damage. Trap positions come from the TA001 trap location map, projected onto the drone image by matching the bund network; expect a few metres of error.</p></details>
+</div></footer>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const traps = DATA.traps, sos = DATA.sos;
+const soName = s => 'SO' + String(s).padStart(2,'0');
+const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}) : '';
+const pct = (a,b) => b ? (a/b*100).toFixed(a && a/b < .1 ? 1 : 0) + '%' : '–';
+
+const OUT = {
+ capture:{label:'Capture (success)', c:'var(--o-capture)'},
+ bait:{label:'Bait taken, no capture', c:'var(--o-bait)'},
+ sprung:{label:'Triggered, empty', c:'var(--o-sprung)'},
+ none:{label:'No interaction', c:'var(--o-none)'},
+};
+const OKEYS = Object.keys(OUT);
+const LAYERS = {
+ outcome:{label:'Outcome', title:'Outcome per night'},
+ rodent:{label:'Droppings', title:'Droppings per night', on:'var(--sign)', yes:'Droppings noted'},
+ ants:{label:'Ants', title:'Ants per night', on:'var(--ants)', yes:'Ants in trap'},
+};
+
+let state = {so:'all', layer:'outcome', ids:true, rings:true, sel:null};
+try { const s = JSON.parse(localStorage.getItem('ta001map2')||'{}'); for (const k of ['so','layer','ids','rings']) if (k in s) state[k]=s[k]; } catch(e) {}
+if (state.so !== 'all' && !sos.includes(state.so)) state.so = 'all';
+if (!LAYERS[state.layer]) state.layer = 'outcome';
+
+const active = () => state.so === 'all' ? sos : [state.so];
+const nightsOf = t => t.nights.filter(n => active().includes(n.so));
+const allNights = () => traps.flatMap(nightsOf);
+function stats(ns){
+ const c = Object.fromEntries(OKEYS.map(k=>[k,0])); ns.forEach(n => c[n.out]++);
+ const cap = ns.reduce((a,n)=>a+(n.n||0),0), ctn = ns.length - 0.5*c.sprung;
+ return {tn:ns.length, c, cap, ctn, succ: ctn ? cap/ctn*100 : 0,
+  rodent: ns.filter(n=>n.rodent).length, ants: ns.filter(n=>n.ants).length, flag: ns.filter(n=>n.flag).length};
+}
+const splitBar = c => OKEYS.filter(k=>c[k]).map(k => `<i style="flex:${c[k]};background:${OUT[k].c}" title="${OUT[k].label}: ${c[k]}"></i>`).join('');
+
+// ---------- controls
+$('sessions').insertAdjacentHTML('beforeend', ['all',...sos].map(s => `<button class="chip" data-so="${s}">${s==='all' ? 'All nights' : soName(s)}</button>`).join(''));
+$('layers').insertAdjacentHTML('beforeend', Object.entries(LAYERS).map(([k,v]) => `<button class="chip" data-layer="${k}">${v.label}</button>`).join(''));
+$('sessions').addEventListener('click', e => { const b=e.target.closest('button'); if(b){ state.so = b.dataset.so==='all' ? 'all' : +b.dataset.so; render(); } });
+$('layers').addEventListener('click', e => { const b=e.target.closest('button'); if(b){ state.layer = b.dataset.layer; render(); } });
+$('ids').addEventListener('change', e => { state.ids = e.target.checked; render(); });
+$('rings').addEventListener('change', e => { state.rings = e.target.checked; render(); });
+
+// ---------- map geometry, zoom and pan
+const svg = $('svg'), photo = $('photo');
+photo.setAttribute('width', DATA.w); photo.setAttribute('height', DATA.h);
+const FIT = [0, 0, DATA.w, DATA.h];   // the image is already rotated and cropped to the grid
+let view = FIT.slice();
+svg.style.aspectRatio = `${FIT[2]} / ${FIT[3]}`;
+function setView(v){
+ const w = Math.min(FIT[2], Math.max(FIT[2]/8, v[2])), h = w*FIT[3]/FIT[2];
+ const cx = v[0]+v[2]/2, cy = v[1]+v[3]/2;
+ const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+ view = [clamp(cx-w/2, 0, FIT[2]-w), clamp(cy-h/2, 0, FIT[3]-h), w, h];
+ svg.setAttribute('viewBox', view.join(' '));
+ $('tip').style.display = 'none';
+ drawMarks();
+}
+const ppx = () => view[2] / Math.max(svg.clientWidth, 200);   // image px per screen px
+function zoomAt(f, sx, sy){   // sx,sy: 0..1 position within the svg
+ const w = view[2]*f, h = view[3]*f, px = view[0]+view[2]*sx, py = view[1]+view[3]*sy;
+ setView([px - w*sx, py - h*sy, w, h]);
+}
+$('zin').onclick = () => zoomAt(0.67, .5, .5);
+$('zout').onclick = () => zoomAt(1.5, .5, .5);
+$('zreset').onclick = () => setView(FIT);
+svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect();
+ zoomAt(e.deltaY < 0 ? 0.85 : 1/0.85, (e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height); }, {passive:false});
+const ptrs = new Map(); let drag = null, moved = false;
+svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, e); moved = false;
+ drag = {x:e.clientX, y:e.clientY, v:view.slice(), d: ptrs.size===2 ? dist() : 0}; });
+svg.addEventListener('pointermove', e => {
+ if (!ptrs.has(e.pointerId) || !drag) return; ptrs.set(e.pointerId, e);
+ const r = svg.getBoundingClientRect(), k = drag.v[2]/r.width;
+ if (ptrs.size === 2 && drag.d) { const f = drag.d/dist(); setView([drag.v[0]+drag.v[2]*(1-f)/2, drag.v[1]+drag.v[3]*(1-f)/2, drag.v[2]*f, drag.v[3]*f]); moved = true; return; }
+ const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+ if (!moved && Math.abs(dx)+Math.abs(dy) > 4) { moved = true; try { svg.setPointerCapture(e.pointerId); } catch(_) {} svg.classList.add('drag'); tip.style.display='none'; }
+ if (moved) setView([drag.v[0]-dx*k, drag.v[1]-dy*k, drag.v[2], drag.v[3]]);
+});
+const end = e => { ptrs.delete(e.pointerId); svg.classList.remove('drag'); if (!ptrs.size) drag = null; else drag = {x:[...ptrs.values()][0].clientX, y:[...ptrs.values()][0].clientY, v:view.slice(), d:0}; };
+svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+function dist(){ const [a,b] = [...ptrs.values()]; return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) || 1; }
+
+// ---------- markers: one pie segment per night
+function colourOf(n){
+ if (!n) return null;
+ if (state.layer === 'outcome') return OUT[n.out].c;
+ return n[state.layer] ? LAYERS[state.layer].on : 'var(--o-none)';
+}
+function wedge(cx, cy, r, a0, a1){
+ const p = a => [cx + r*Math.sin(a), cy - r*Math.cos(a)];
+ const [x0,y0] = p(a0), [x1,y1] = p(a1);
+ return `M${cx},${cy}L${x0},${y0}A${r},${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1},${y1}Z`;
+}
+function drawMarks(){
+ const k = ppx(), R = 8*k, nights = active();
+ $('marks').innerHTML = traps.map((t,i) => {
+  const ns = nights.map(so => t.nights.find(n => n.so === so));
+  const set = ns.filter(Boolean), sel = state.sel === t.id;
+  let body;
+  if (!set.length) body = `<circle cx="${t.x}" cy="${t.y}" r="${R*.8}" fill="#ffffff33" stroke="#e3e8e6" stroke-width="${1.8*k}" stroke-dasharray="${4*k} ${3*k}"/>`;
+  else if (ns.length === 1) body = `<circle cx="${t.x}" cy="${t.y}" r="${R}" fill="${colourOf(ns[0])}"/>`;
+  else { const step = 2*Math.PI/ns.length;
+   body = ns.map((n,j) => `<path d="${wedge(t.x,t.y,R,j*step,(j+1)*step)}" fill="${n ? colourOf(n) : '#0009'}"/>`).join('')
+    + ns.map((_,j) => `<line x1="${t.x}" y1="${t.y}" x2="${t.x+R*Math.sin(j*step)}" y2="${t.y-R*Math.cos(j*step)}" stroke="#14201d99" stroke-width="${0.8*k}"/>`).join(''); }
+  if (set.length) body += `<circle cx="${t.x}" cy="${t.y}" r="${R}" fill="none" stroke="${sel?'#fff':'#14201d'}" stroke-width="${(sel?3.5:1.6)*k}"/>`;
+  if (state.rings && state.layer !== 'rodent' && set.some(n => n.rodent)) body += `<circle cx="${t.x}" cy="${t.y}" r="${R+3.5*k}" fill="none" stroke="var(--sign)" stroke-width="${3*k}"/>`;
+  if (set.some(n => n.flag)) body += `<text x="${t.x - R - 1*k}" y="${t.y - R + 2*k}" text-anchor="end" style="font-size:${13*k}px;stroke-width:${3*k}px;fill:var(--coral)">!</text>`;
+  const lab = state.ids ? `<text class="${set.length?'':'unset'}" x="${t.x + R + 4*k}" y="${t.y + 4*k}" style="font-size:${11*k}px;stroke-width:${2.6*k}px">${esc(t.id.slice(2))}</text>` : '';
+  return `<g class="mk" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.id)}: ${esc(summary(t))}"><circle cx="${t.x}" cy="${t.y}" r="${Math.max(R+4*k, 14*k)}" fill="transparent"/>${body}${lab}</g>`;
+ }).join('');
+}
+function summary(t){
+ const ns = nightsOf(t); if (!ns.length) return 'not set on the selected nights';
+ const c = stats(ns).c;
+ return OKEYS.filter(k=>c[k]).map(k => `${OUT[k].label.toLowerCase()} ${c[k]}`).join(', ') + (ns.some(n=>n.rodent) ? ', droppings' : '');
+}
+
+// tooltip, selection
+const tip = $('tip');
+function showTip(g){
+ const t = traps[g.dataset.i], r = $('map').getBoundingClientRect();
+ const pt = svg.createSVGPoint(); pt.x = t.x; pt.y = t.y; const p = pt.matrixTransform(svg.getScreenCTM());
+ const ns = active().map(so => t.nights.find(n=>n.so===so));
+ tip.innerHTML = `<b>${esc(t.id)}</b><br>` + (ns.some(Boolean) ? ns.map((n,j) => `${soName(active()[j])}: ${n ? esc(OUT[n.out].label) + (n.rodent?' · droppings':'') : 'not set'}`).join('<br>') : 'Not set');
+ tip.style.left = (p.x - r.left) + 'px'; tip.style.top = (p.y - r.top) + 'px'; tip.style.display = 'block';
+}
+svg.addEventListener('pointerover', e => { const g = e.target.closest('.mk'); if (g && !drag) showTip(g); });
+svg.addEventListener('pointerout', e => { if (e.target.closest('.mk')) tip.style.display = 'none'; });
+svg.addEventListener('focusin', e => { const g = e.target.closest('.mk'); if (g) showTip(g); });
+svg.addEventListener('focusout', () => tip.style.display = 'none');
+function pick(g){ state.sel = traps[g.dataset.i].id; drawMarks(); drawDetail(); svg.querySelector(`.mk[data-i="${g.dataset.i}"]`)?.focus({preventScroll:true}); }
+svg.addEventListener('click', e => { if (moved) return; const g = e.target.closest('.mk'); if (g) pick(g); });
+svg.addEventListener('keydown', e => { const g = e.target.closest('.mk'); if (g && (e.key==='Enter'||e.key===' ')) { e.preventDefault(); pick(g); } });
+let lastW = 0;
+const ro = new ResizeObserver(() => { if (svg.clientWidth !== lastW) { lastW = svg.clientWidth; drawMarks(); } }); ro.observe(svg);
+
+// ---------- panels
+function drawHeader(){
+ const ns = allNights(), s = stats(ns), m = DATA.meta;
+ const set = traps.filter(t => nightsOf(t).length).length, signT = traps.filter(t => nightsOf(t).some(n=>n.rodent)).length;
+ const when = state.so === 'all' ? `${sos.length} nights` : soName(state.so);
+ const fails = s.tn - s.c.capture;
+ $('finding').textContent = s.cap
+  ? `${s.cap} capture${s.cap>1?'s':''} in ${s.tn} trap-nights; ${fails} trap-nights failed`
+  : `No captures in ${s.tn} trap-nights` + (s.c.bait ? `: bait taken ${s.c.bait} times without a catch` : '') + (signT ? `, droppings at ${signT} trap${signT>1?'s':''}` : '');
+ $('meta').textContent = [m.village && String(m.village).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()), m.crop, m.start && `${fmtDate(m.start)} – ${fmtDate(m.end)}`, `${set} of ${traps.length} locations set`, when].filter(Boolean).join(' · ');
+ $('succ').textContent = s.succ.toFixed(2) + '%';
+ $('succNote').textContent = `trap success · ${s.cap} captured / ${s.ctn} corrected trap-nights`;
+ $('split').innerHTML = splitBar(s.c);
+ $('split').setAttribute('aria-label', OKEYS.map(k => `${OUT[k].label} ${s.c[k]}`).join(', '));
+ $('keys').innerHTML = OKEYS.map(k => `<span><i class="sw" style="background:${OUT[k].c}"></i>${OUT[k].label} <b>${s.c[k]}</b></span>`).join('')
+  + `<span><i class="sw ring"></i>Droppings <b>${s.rodent}</b></span><span>Ants <b>${pct(s.ants, s.tn)}</b></span>`;
+}
+function drawLegend(){
+ const L = LAYERS[state.layer], ns = allNights(), s = stats(ns);
+ $('legendTitle').textContent = L.title;
+ const unset = traps.filter(t => !nightsOf(t).length).length;
+ const items = state.layer === 'outcome'
+  ? OKEYS.map(k => `<li><span class="sw" style="background:${OUT[k].c}"></span>${OUT[k].label}<em>${s.c[k]}</em></li>`)
+  : [`<li><span class="sw" style="background:${L.on}"></span>${L.yes}<em>${s[state.layer]}</em></li>`, `<li><span class="sw" style="background:#fff"></span>Not noted<em>${s.tn - s[state.layer]}</em></li>`];
+ if (state.rings && state.layer !== 'rodent') items.push(`<li><span class="sw ring"></span>Droppings at trap<em>${traps.filter(t=>nightsOf(t).some(n=>n.rodent)).length} traps</em></li>`);
+ items.push(`<li><span class="sw unset"></span>Location not set<em>${unset} traps</em></li>`, `<li><span style="width:14px;text-align:center;color:var(--coral);font-weight:700">!</span>Flagged remark<em>${s.flag}</em></li>`);
+ $('legend').innerHTML = items.join('');
+ $('legendNote').textContent = active().length > 1 ? `Each marker is split clockwise from the top: ${active().map(soName).join(', ')}. Counts are trap-nights.` : 'Counts are trap-nights.';
+}
+function drawDetail(){
+ const t = traps.find(t => t.id === state.sel); if (!t) return;
+ $('detail').innerHTML = `<h3>${esc(t.id)} <span class="small">line ${esc(t.line)}</span></h3>` + (t.nights.length ? `<table>${
+  t.nights.map(n => `<tr${active().includes(n.so)?'':' style="opacity:.45"'}><td style="width:62px"><b>${soName(n.so)}</b><br><span class="small">${esc(fmtDate(n.check))}</span></td><td>
+   <span class="pill" style="background:${OUT[n.out].c}">${esc(OUT[n.out].label)}</span>${n.rodent?' <span class="pill" style="background:var(--sign)">droppings</span>':''}${n.flag?' <span class="flag">flagged</span>':''}
+   <div class="small">${esc(n.trap||'')} · bait ${esc(n.bait||'–')}${n.moon!=null?` · moon ${Math.round(n.moon*100)}%`:''}${n.n?` · ${n.n} ${esc(n.species||'')}`:''}</div>
+   ${n.rem?`<div>${esc(n.rem)}</div>`:''}</td></tr>`).join('')}</table>`
+  : '<p class="note" style="margin:0">No trap has been set at this location in this export.</p>');
+}
+function drawNights(){
+ $('nights').innerHTML = sos.map(so => {
+  const ns = traps.flatMap(t => t.nights.filter(n=>n.so===so)), s = stats(ns), n0 = ns[0] || {};
+  return `<div class="brow"${active().includes(so)?'':' style="opacity:.4"'}><span><b>${soName(so)}</b><br><span class="small">${esc(fmtDate(n0.check))}</span></span><div class="split">${splitBar(s.c)}</div>
+   <span class="v">${s.c.capture} captured · ${s.c.bait} bait · ${s.c.sprung} trig.<br>${s.rodent} droppings · moon ${n0.moon!=null?Math.round(n0.moon*100)+'%':'–'}</span></div>`;
+ }).join('');
+}
+function drawLines(){
+ const by = {};
+ traps.forEach(t => (by[t.line] ??= []).push(...nightsOf(t)));
+ const rows = Object.entries(by).filter(([,ns]) => ns.length).map(([k,ns]) => ({k, ns, s:stats(ns)}))
+  .map(r => ({...r, act: 1 - r.s.c.none/r.s.tn})).sort((a,b) => b.act-a.act || a.k.localeCompare(b.k));
+ const maxTn = Math.max(...rows.map(r=>r.s.tn));
+ $('lines').innerHTML = rows.map(r => `<div class="brow"><span>Line ${esc(r.k)}</span><div class="split" style="width:${r.s.tn/maxTn*100}%">${splitBar(r.s.c)}</div>
+  <span class="v">${pct(r.s.tn - r.s.c.none, r.s.tn)} interacted · ${r.s.tn} TN${r.s.rodent?` · ${r.s.rodent} dropp.`:''}</span></div>`).join('')
+  + '<p class="note">Bar length shows how many trap-nights each line had.</p>';
+}
+function drawTable(){
+ const rows = traps.map(t => ({t, ns: nightsOf(t)})).filter(r => r.ns.some(n => n.out !== 'none' || n.rodent || n.flag));
+ const on = (ns,f) => ns.filter(f).map(n => soName(n.so)).join(', ');
+ $('signsTable').innerHTML = rows.length ? `<table class="list stack"><thead><tr><th>Trap</th><th>Bait, no capture</th><th>Triggered, empty</th><th>Capture</th><th>Droppings</th><th>Remarks</th></tr></thead><tbody>${
+  rows.map(({t,ns}) => `<tr><td><button class="chip" data-id="${esc(t.id)}" style="min-height:32px">${esc(t.id)}</button></td><td>${on(ns,n=>n.out==='bait')}</td><td>${on(ns,n=>n.out==='sprung')}</td><td>${on(ns,n=>n.out==='capture')}</td><td>${on(ns,n=>n.rodent)}</td><td>${
+   ns.filter(n=>n.rem && (n.out!=='none'||n.rodent||n.flag)).map(n => `${n.flag?'<span class="flag">!</span> ':''}${soName(n.so)}: ${esc(n.rem)}`).join('<br>')}</td></tr>`).join('')
+ }</tbody></table>` : '<p>None on the selected nights.</p>';
+}
+$('signsTable').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return;
+ const i = traps.findIndex(t => t.id === b.dataset.id), t = traps[i]; state.sel = t.id;
+ setView([t.x - FIT[2]/6, t.y - FIT[3]/6, FIT[2]/3, FIT[3]/3]); drawDetail();
+ $('map').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'}); });
+function drawDQ(){
+ const w = DATA.warnings || [], flagged = traps.flatMap(t => t.nights.filter(n=>n.flag).map(n => `${t.id} ${soName(n.so)} (${OUT[n.out].label.toLowerCase()}): ${n.rem}`));
+ if (!w.length && !flagged.length) return;
+ $('dq').hidden = false;
+ $('dqBody').innerHTML = (flagged.length ? `<b>Remarks that may make an outcome unreliable</b><ul>${flagged.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>` : '')
+  + (w.length ? `<b>Sheet warnings</b><ul>${w.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>` : '');
+}
+
+function render(){
+ document.querySelectorAll('#sessions button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.so === String(state.so))));
+ document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer)));
+ $('ids').checked = state.ids; $('rings').checked = state.rings;
+ drawHeader(); drawMarks(); drawLegend(); drawDetail(); drawNights(); drawLines(); drawTable();
+ try { localStorage.setItem('ta001map2', JSON.stringify({so:state.so, layer:state.layer, ids:state.ids, rings:state.rings})); } catch(e) {}
+}
+$('src').textContent = `Data: ${DATA.source} · built ${DATA.built} · ${traps.length} trap locations.`;
+drawDQ();
+setView(FIT);
+render();
+}
+</script>
+</body>
+</html>
