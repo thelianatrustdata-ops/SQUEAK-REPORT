@@ -6,32 +6,39 @@
 <title>Rodent Population Assessment</title>
 <meta name="claude:search" content="A scientific session report for a rodent live-trapping study, laid out like a journal figure set. It maps every trap location over a drone image of the field, coloured by nightly outcome (capture, bait taken without capture, door triggered empty, no interaction), and reports trapping effort, trap success and activity indices with 95% confidence intervals, outcome composition per night, population structure tables and methods. Also called a trapping session summary, small-mammal survey report or capture-mark-recapture dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#14171a);--ink:light-dark(#1a1d21,#e9ecef);--mute:light-dark(#5f6670,#a0a8b1);
+--bg:light-dark(#ffffff,#14171a);--ink:light-dark(#17202a,#e9ecef);--mute:light-dark(#5f6670,#a0a8b1);
 --rule:light-dark(#e3e6ea,#2b3036);--soft:light-dark(#f5f6f8,#1c2024);--grid:light-dark(#eceef1,#252a30);
---cap:#1b9e77;--bait:#d95f02;--trig:#4a62c9;--sign:#c2185b;--none:light-dark(#d5d9de,#59616a);--ants:#8c8c8c}
+--navy:#10263b;--accent:#00a383;--cap:#00a383;--bait:#e8692a;--trig:#2f6fd6;--sign:#c2185b;--none:light-dark(#d5d9de,#59616a);--ants:#8c8c8c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2{font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{padding:36px 0 0}
+header{background:var(--navy);color:#fff;padding:34px 0 26px}
+header .sub{color:#b8c7d6}
+header .summary{color:#e6edf3}
+header .idx{border-top-color:#ffffff59}
+header .idx div{border-bottom-color:#ffffff22}
+header .idx dt,header .idx small{color:#9fb4c8}
+header .idx dd{color:#fff}
 h1{font-size:clamp(32px,4.4vw,48px)}
 .sub{margin:10px 0 0;font-size:17px;color:var(--mute)}
 .summary{margin:18px 0 0;font-size:17px;max-width:75ch}
 .idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:24px;border-top:2px solid var(--ink);margin:24px 0 0}
 .idx div{padding:14px 0 16px;border-bottom:1px solid var(--rule)}
 .idx dt{font-size:14px;color:var(--mute)}
-.idx dd{margin:2px 0 0;font:600 30px/1.1 "Source Serif 4",Georgia,serif}
+.idx dd{margin:2px 0 0;font:600 30px/1.1 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 .idx small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 nav.toc{display:flex;gap:4px 20px;flex-wrap:wrap;padding-block:12px;font-size:14px;overflow-x:auto}
 nav.toc a{color:var(--mute);text-decoration:none;padding:6px 0;flex:none}
 nav.toc a:hover{color:var(--ink);text-decoration:underline}
 @media(min-width:900px){nav.toc{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--rule)}}
 html{scroll-padding-top:56px}
-section{padding:34px 0 6px}
+section{padding:38px 0 6px}
+section h2::before{content:"";display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:10px;vertical-align:.12em;border-radius:2px}
 h2{font-size:clamp(22px,2.4vw,28px)}
 .lede{color:var(--mute);margin:6px 0 16px;max-width:75ch}
 figure{margin:0}
@@ -39,19 +46,19 @@ figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
 figcaption b{color:var(--ink);font-weight:600}
 .controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 12px}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-.seg button{font:600 14px "Source Sans 3",sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
+.seg button{font:600 14px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .ctl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 label.tog{display:flex;gap:7px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
-label.tog input{width:18px;height:18px;accent-color:var(--ink)}
-button:focus-visible,label.tog:focus-within,.mk:focus-visible,a:focus-visible{outline:2px solid var(--trig);outline-offset:2px}
+label.tog input{width:18px;height:18px;accent-color:var(--navy)}
+button:focus-visible,label.tog:focus-within,.mk:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 @media(max-width:940px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 .map{position:relative;background:#101214;overflow:hidden;touch-action:none;user-select:none;border-radius:4px}
 .map svg{display:block;width:100%;height:auto;cursor:grab}
 .map svg.drag{cursor:grabbing}
-.map text{font:600 11px "Source Sans 3",sans-serif;fill:#fff;paint-order:stroke;stroke:#000000c0;pointer-events:none}
+.map text{font:600 11px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#000000c0;pointer-events:none}
 .mk{cursor:pointer;outline:none}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0006}
 .zoom button{width:40px;height:40px;border:0;background:#fffffff0;color:#1a1d21;font-size:20px;cursor:pointer}
@@ -60,7 +67,7 @@ button:focus-visible,label.tog:focus-within,.mk:focus-visible,a:focus-visible{ou
 .scale{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:#000000a0;padding:3px 8px;border-radius:3px;pointer-events:none}
 .tip{position:fixed;pointer-events:none;background:light-dark(#1a1d21,#f5f6f8);color:light-dark(#fff,#1a1d21);font-size:13px;padding:7px 10px;border-radius:4px;max-width:260px;display:none;line-height:1.45;z-index:20;box-shadow:0 2px 8px #0003}
 aside{display:grid;gap:18px}
-.key h3,.rec h3{font:600 15px "Source Sans 3",sans-serif;margin:0 0 8px}
+.key h3,.rec h3{font:600 15px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0 0 8px}
 .key ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .key li{display:flex;gap:9px;align-items:center}
 .key em{margin-left:auto;font-style:normal;color:var(--mute)}
@@ -77,10 +84,12 @@ aside{display:grid;gap:18px}
 .tag.none{background:var(--none);color:var(--ink)}
 .chart{width:100%}
 .chart svg{display:block;width:100%;overflow:visible}
-.chart text{font:13px "Source Sans 3",sans-serif;fill:var(--mute)}
-.chart .lab{fill:var(--ink)}
-.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 34px}
-.multi h3{font:600 15px "Source Sans 3",sans-serif;margin:0}
+.chart text{font:12px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:var(--ink)}
+.chart .ax{font-size:13px}
+.chart .pl{font-size:14px}
+.chart .sub{font-size:11px;fill:var(--mute)}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 40px}
+.multi h3{font:600 15px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0}
 .multi p{font-size:13px;color:var(--mute);margin:0 0 4px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 table.t caption{text-align:left;font-size:14px;color:var(--mute);padding-bottom:8px;caption-side:top}
@@ -99,19 +108,19 @@ table.t tfoot td{border-top:1px solid var(--ink);font-weight:600;border-bottom:0
 .methods dt{font-weight:600;margin-top:10px}
 .methods dd{margin:2px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--rule);margin-top:34px;padding:16px 0 34px;font-size:13px;color:var(--mute)}
-.recbtn{font:600 14px "Source Sans 3",sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:2px}
+.recbtn{font:600 14px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}
  .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}table.t.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}table.t.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}table.t.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="wrap">
+<header><div class="wrap">
  <h1>Rodent Population Assessment</h1>
  <p class="sub" id="sub"></p>
  <p class="summary" id="summary"></p>
  <dl class="idx" id="idx"></dl>
-</header>
+</div></header>
 <nav class="toc wrap" aria-label="Sections">
  <a href="#map-section">1 Spatial distribution</a><a href="#indices">2 Nightly indices</a><a href="#composition">3 Outcomes</a><a href="#population">4 Population structure</a><a href="#lines">5 Bund lines</a><a href="#records">6 Trap records</a><a href="#methods">Methods</a>
 </nav>
@@ -147,7 +156,7 @@ footer{border-top:1px solid var(--rule);margin-top:34px;padding:16px 0 34px;font
 <section id="indices">
  <h2>2 Nightly effort and activity indices</h2>
  <p class="lede">Indices are events per 100 trap-nights, with Wilson 95% confidence intervals. Narrow intervals need more effort; overlapping intervals mean nights cannot be told apart.</p>
- <figure><div class="multi" id="multi"></div><figcaption><b>Figure 2.</b> Point estimates (dots) and Wilson 95% confidence intervals (lines) for each night.</figcaption></figure>
+ <figure><div class="multi" id="multi"></div><figcaption><b>Figure 2.</b> Nightly indices for array TA001: (a) trap success, (b) bait-take index, (c) rodent sign index, (d) ant interference. Points are estimates; error bars are Wilson 95% confidence intervals. TN = trap-nights.</figcaption></figure>
  <div class="scroll" style="margin-top:26px"><table class="t" id="t1"></table></div>
 </section>
 
@@ -361,33 +370,58 @@ function chart(el, draw){ charts.push([el, draw]); }
 const ro = new ResizeObserver(entries => { for (const e of entries) { if (e.target === svg) { drawMarks(); continue; } const c = charts.find(c => c[0] === e.target); c && c[1](); } });
 ro.observe(svg);
 function niceMax(v){ if (v <= 0) return 1; const p = 10**Math.floor(Math.log10(v)), m = v/p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10)*p; }
-// horizontal dot-and-interval plot: rows [{label, w:[p,lo,hi], k, n, dim}]
-function dotCI(el, rows, colour, unit){
- const W = el.clientWidth || 300, lw = 58, rw = 54, rh = 30, top = 6, H = top + rows.length*rh + 24;
- const max = niceMax(Math.max(...rows.map(r => r.w[2]*100), 1)), x = v => lw + (W-lw-rw) * v/max;
- const ticks = [0, max/2, max];
- el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(rows.map(r => `${r.label} ${f1(r.w[0]*100)}`).join(', '))}">
-  ${ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-22}" stroke="var(--grid)"/><text x="${x(t)}" y="${H-6}" text-anchor="middle">${+t.toFixed(1)}</text>`).join('')}
-  ${rows.map((r,i) => { const y = top + i*rh + rh/2, tipTxt = `<b>${esc(r.label)}</b><br>${f1(r.w[0]*100)} ${unit}<br>95% CI ${ci(r.w)}<br>${r.k} of ${r.n} trap-nights`;
-   return `<g opacity="${r.dim ? .35 : 1}" data-tip="${esc(tipTxt)}"><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
-    <text class="lab" x="0" y="${y+4}">${esc(r.label)}</text>
-    <line x1="${x(r.w[1]*100)}" x2="${x(r.w[2]*100)}" y1="${y}" y2="${y}" stroke="${colour}" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="${x(r.w[0]*100)}" cy="${y}" r="5" fill="${colour}" stroke="var(--bg)" stroke-width="2"/>
-    <text x="${W}" y="${y+4}" text-anchor="end">${f1(r.w[0]*100)}</text></g>`; }).join('')}
- </svg>`;
+// ---- formal plotting: L-shaped axes, outward ticks, axis titles, capped 95% error bars
+function ticksFor(max, n = 5){ const step = niceMax(max/n); const out = []; for (let v = 0; v <= max + 1e-9; v += step) out.push(+v.toFixed(6)); return out; }
+const fmtTick = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+function frame(o){   // o: W,H,m,{xs:[{x,label,sub}]}, ymax, ylab, xlab, letter, title
+ const {W,H,m} = o, y = v => H - m.b - (H - m.t - m.b) * v / o.ymax, yt = ticksFor(o.ymax);
+ const axis = `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)"/><line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--ink)"/>`;
+ const yticks = yt.map(v => `<line x1="${m.l-4}" x2="${m.l}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)"/><text class="tk" x="${m.l-7}" y="${y(v)+4}" text-anchor="end">${fmtTick(v)}</text>`).join('');
+ const xticks = o.xs.map(c => `<line x1="${c.x}" x2="${c.x}" y1="${H-m.b}" y2="${H-m.b+4}" stroke="var(--ink)"/><text class="tk" x="${c.x}" y="${H-m.b+17}" text-anchor="middle">${esc(c.label)}</text>${c.sub ? `<text class="sub" x="${c.x}" y="${H-m.b+30}" text-anchor="middle">${esc(c.sub)}</text>` : ''}`).join('');
+ const titles = `<text class="ax" transform="translate(13 ${(m.t + H - m.b)/2}) rotate(-90)" text-anchor="middle">${esc(o.ylab)}</text>`
+  + (o.xlab ? `<text class="ax" x="${(m.l + W - m.r)/2}" y="${H-5}" text-anchor="middle">${esc(o.xlab)}</text>` : '')
+  + (o.letter ? `<text class="pl" x="0" y="13"><tspan font-weight="700">(${o.letter})</tspan> ${esc(o.title||'')}</text>` : '');
+ return {y, svg: axis + yticks + xticks + titles};
+}
+function errPlot(el, o){   // o: pts [{label, sub, w:[p,lo,hi], tip, dim}], colour, ylab, xlab, letter, title, h
+ const W = Math.max(el.clientWidth || 300, 240), H = o.h || 240, m = {l:54, r:10, t:24, b: o.pts.some(p=>p.sub) ? 52 : 40};
+ const band = (W - m.l - m.r) / o.pts.length, xs = o.pts.map((p,i) => ({x: m.l + band*(i+.5), label: p.label, sub: p.sub}));
+ const ymax = niceMax(Math.max(...o.pts.map(p => p.w[2]*100), 1) * 1.08);
+ const f = frame({W,H,m,xs,ymax,ylab:o.ylab,xlab:o.xlab,letter:o.letter,title:o.title}), cap = Math.min(10, band*.3);
+ const marks = o.pts.map((p,i) => { const x = xs[i].x, [c,lo,hi] = p.w.map(v => f.y(v*100));
+  return `<g opacity="${p.dim ? .3 : 1}" data-tip="${esc(p.tip)}"><rect x="${x-band/2}" y="${m.t}" width="${band}" height="${H-m.t-m.b}" fill="transparent"/>
+   <line x1="${x}" x2="${x}" y1="${lo}" y2="${hi}" stroke="${o.colour}" stroke-width="1.4"/>
+   <line x1="${x-cap/2}" x2="${x+cap/2}" y1="${lo}" y2="${lo}" stroke="${o.colour}" stroke-width="1.4"/><line x1="${x-cap/2}" x2="${x+cap/2}" y1="${hi}" y2="${hi}" stroke="${o.colour}" stroke-width="1.4"/>
+   <circle cx="${x}" cy="${c}" r="4" fill="${o.colour}"/></g>`; }).join('');
+ el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.title || o.ylab)}">${f.svg}${marks}</svg>`;
+}
+function stackPlot(el, o){   // o: cats [{label, counts:{k:n}, n, dim}], keys, ylab, xlab
+ const W = Math.max(el.clientWidth || 300, 260), H = 300, m = {l:54, r:10, t:44, b:44};
+ const band = (W - m.l - m.r) / o.cats.length, bw = Math.min(64, band*.55);
+ const xs = o.cats.map((c,i) => ({x: m.l + band*(i+.5), label: c.label}));
+ const f = frame({W,H,m,xs,ymax:100,ylab:o.ylab,xlab:o.xlab});
+ const bars = o.cats.map((c,i) => { let acc = 0; const x = xs[i].x - bw/2;
+  return `<g opacity="${c.dim ? .3 : 1}">` + o.keys.map(k => { const v = c.counts[k] / c.n * 100; if (!v) return ''; const y1 = f.y(acc + v), y0 = f.y(acc); acc += v;
+   return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(y0-y1,.6)}" fill="${OUT[k].c}" stroke="var(--bg)" stroke-width=".8" data-tip="${esc(`<b>${c.label}</b><br>${OUT[k].long}: ${c.counts[k]} of ${c.n} (${f1(v)}%)`)}"/>`; }).join('') + `<rect x="${x}" y="${f.y(100)}" width="${bw}" height="${f.y(0)-f.y(100)}" fill="none" stroke="var(--ink)" stroke-width=".8"/></g>`; }).join('');
+ let lx = m.l; const legend = o.keys.map(k => { const s = `<rect x="${lx}" y="6" width="10" height="10" fill="${OUT[k].c}" stroke="var(--ink)" stroke-width=".6"/><text class="tk" x="${lx+14}" y="15">${esc(OUT[k].long)}</text>`; lx += 22 + OUT[k].long.length*6.3; return s; });
+ // wrap legend into two rows when narrow
+ const one = lx <= W; let leg = legend.join('');
+ if (!one) { let x = m.l, row = 0; leg = o.keys.map(k => { const w = 22 + OUT[k].long.length*6.3; if (x + w > W && x > m.l) { row++; x = m.l; } const s = `<rect x="${x}" y="${4+row*16}" width="10" height="10" fill="${OUT[k].c}" stroke="var(--ink)" stroke-width=".6"/><text class="tk" x="${x+14}" y="${13+row*16}">${esc(OUT[k].long)}</text>`; x += w; return s; }).join(''); }
+ el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Outcome composition by night">${leg}${f.svg}${bars}</svg>`;
 }
 function drawIndices(){
  const per = sos.map(so => ({so, s: stats(traps.flatMap(t => t.nights.filter(n => n.so === so)))}));
  const dim = so => state.so !== 'all' && state.so !== so;
  const defs = [
-  ['Trap success', 'individuals per 100 corrected TN', 'succ', 'var(--cap)', s => [s.cap, Math.round(s.ctn)]],
-  ['Bait-take index', 'bait taken, no capture, per 100 TN', 'baitI', 'var(--bait)', s => [s.c.bait, s.tn]],
-  ['Rodent sign index', 'trap-nights with droppings per 100 TN', 'signI', 'var(--sign)', s => [s.rodent, s.tn]],
-  ['Ant interference', 'trap-nights with ants per 100 TN', 'antI', 'var(--mute)', s => [s.ants, s.tn]],
+  ['Trap success', 'Captures per 100 corrected TN', 'succ', 'var(--cap)', s => [s.cap, Math.round(s.ctn)]],
+  ['Bait-take index', 'Bait taken per 100 TN', 'baitI', 'var(--bait)', s => [s.c.bait, s.tn]],
+  ['Rodent sign index', 'Droppings per 100 TN', 'signI', 'var(--sign)', s => [s.rodent, s.tn]],
+  ['Ant interference', 'Ants present per 100 TN', 'antI', 'var(--ink)', s => [s.ants, s.tn]],
  ];
  const multi = $('multi');
- if (!multi.children.length) multi.innerHTML = defs.map((d,i) => `<div><h3>${d[0]}</h3><p>${d[1]}</p><div class="chart" id="ix${i}"></div></div>`).join('');
- defs.forEach((d,i) => { const el = $('ix'+i), draw = () => dotCI(el, per.map(p => { const [k,n] = d[4](p.s); return {label: soName(p.so), w: p.s[d[2]], k, n, dim: dim(p.so)}; }), d[3], 'per 100 TN');
+ if (!multi.children.length) multi.innerHTML = defs.map((d,i) => `<div class="chart" id="ix${i}"></div>`).join('');
+ defs.forEach((d,i) => { const el = $('ix'+i), draw = () => errPlot(el, {letter:'abcd'[i], title:d[0], ylab:d[1], xlab:'Trapping night', colour:d[3],
+  pts: per.map(p => { const [k,n] = d[4](p.s), w = p.s[d[2]]; return {label: soName(p.so), w, dim: dim(p.so), tip: `<b>${d[0]}, ${soName(p.so)}</b><br>${f1(w[0]*100)} (95% CI ${ci(w)})<br>${k} of ${n} trap-nights`}; })});
   if (!charts.some(c => c[0] === el)) { chart(el, draw); ro.observe(el); } else charts.find(c => c[0] === el)[1] = draw; draw(); });
  // table 1
  const tot = stats(traps.flatMap(t => t.nights));
@@ -402,19 +436,13 @@ function drawIndices(){
 function drawComp(){
  const el = $('comp');
  const draw = () => {
-  const rows = sos.map(so => ({so, s: stats(traps.flatMap(t => t.nights.filter(n => n.so === so)))}));
-  const W = el.clientWidth || 300, lw = 58, rh = 34, H = rows.length*rh + 30, bw = W - lw;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Outcome composition by night">
-   ${[0,25,50,75,100].map(t => `<line x1="${lw+bw*t/100}" x2="${lw+bw*t/100}" y1="0" y2="${H-24}" stroke="var(--grid)"/><text x="${lw+bw*t/100}" y="${H-6}" text-anchor="${t===0?'start':t===100?'end':'middle'}">${t}%</text>`).join('')}
-   ${rows.map((r,i) => { let x0 = lw; const y = i*rh + 6, h = rh - 12, dim = state.so !== 'all' && state.so !== r.so;
-    return `<g opacity="${dim ? .35 : 1}"><text class="lab" x="0" y="${y+h/2+4}">${soName(r.so)}</text>${OK.map(k => { const w = bw * r.s.c[k] / r.s.tn; if (!r.s.c[k]) return '';
-     const seg = `<rect x="${x0}" y="${y}" width="${Math.max(w-2,1)}" height="${h}" fill="${OUT[k].c}" data-tip="${esc(`<b>${soName(r.so)}</b><br>${OUT[k].long}: ${r.s.c[k]} of ${r.s.tn} (${f1(r.s.c[k]/r.s.tn*100)}%)`)}"/>`; x0 += w; return seg; }).join('')}</g>`; }).join('')}
-  </svg>`;
+  stackPlot(el, {keys: OK, ylab: 'Trap-nights (%)', xlab: 'Trapping night', cats: sos.map(so => { const s = stats(traps.flatMap(t => t.nights.filter(n => n.so === so)));
+   return {label: soName(so), counts: s.c, n: s.tn, dim: state.so !== 'all' && state.so !== so}; })});
  };
  if (!charts.some(c => c[0] === el)) { chart(el, draw); ro.observe(el); }
  draw();
  const tot = stats(traps.flatMap(t => t.nights));
- $('cap3').innerHTML = `<b>Figure 3.</b> Share of trap-nights by outcome for each night. ` + OK.map(k => `<span style="white-space:nowrap"><span class="sw" style="background:${OUT[k].c};vertical-align:-1px"></span> ${OUT[k].long} ${tot.c[k]}</span>`).join(' · ') + '.';
+ $('cap3').innerHTML = `<b>Figure 3.</b> Percentage of trap-nights in each outcome category by trapping night (n = ${sos.map(so => traps.flatMap(t => t.nights.filter(n => n.so === so)).length).join(', ')} trap-nights). Session totals: ` + OK.map(k => `${OUT[k].long.toLowerCase()} ${tot.c[k]}`).join('; ') + '.';
 }
 function drawPop(){
  const caps = traps.flatMap(t => t.nights.filter(n => n.n > 0 && active().includes(n.so)).map(n => ({...n, trapId: t.id})));
@@ -442,13 +470,13 @@ function drawLines(){
  const el = $('linechart');
  const draw = () => {
   const by = {}; traps.forEach(t => (by[t.line] ??= []).push(...nightsOf(t)));
-  const rows = Object.entries(by).filter(([,ns]) => ns.length).map(([k,ns]) => { const s = stats(ns); return {label: 'Line ' + k, w: wilson(s.inter, s.tn), k: s.inter, n: s.tn}; })
-   .sort((a,b) => b.w[0]-a.w[0] || a.label.localeCompare(b.label));
-  dotCI(el, rows, 'var(--ink)', '% of trap-nights with interaction');
+  const pts = Object.entries(by).filter(([,ns]) => ns.length).sort((a,b) => a[0].localeCompare(b[0])).map(([k,ns]) => { const s = stats(ns), w = wilson(s.inter, s.tn);
+   return {label: k, sub: 'n=' + s.tn, w, tip: `<b>Line ${esc(k)}</b><br>${f1(w[0]*100)}% (95% CI ${ci(w)})<br>${s.inter} of ${s.tn} trap-nights`}; });
+  errPlot(el, {pts, colour:'var(--ink)', ylab:'Trap-nights with interaction (%)', xlab:'Bund line', h:280});
  };
  if (!charts.some(c => c[0] === el)) { chart(el, draw); ro.observe(el); }
  draw();
- $('cap5').innerHTML = `<b>Figure 4.</b> Percentage of trap-nights with any interaction, by bund line, ${state.so === 'all' ? 'all nights' : soName(state.so)}. Lines with few trap-nights have wide intervals.`;
+ $('cap5').innerHTML = `<b>Figure 4.</b> Percentage of trap-nights with any interaction (capture, bait taken or door triggered) by bund line, ${state.so === 'all' ? 'all nights pooled' : soName(state.so)}. Points are estimates; error bars are Wilson 95% confidence intervals; n = trap-nights per line.`;
 }
 function drawRecords(){
  const rows = traps.map(t => ({t, ns: nightsOf(t)})).filter(r => r.ns.some(n => n.out !== 'none' || n.rodent || n.flag));
