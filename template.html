@@ -299,7 +299,7 @@ function drawHeader(){
  $('finding').textContent = s.cap
   ? `${s.cap} capture${s.cap>1?'s':''} in ${s.tn} trap-nights; ${fails} trap-nights failed`
   : `No captures in ${s.tn} trap-nights` + (s.c.bait ? `: bait taken ${s.c.bait} times without a catch` : '') + (signT ? `, droppings at ${signT} trap${signT>1?'s':''}` : '');
- $('meta').textContent = [m.village && String(m.village).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()), m.crop, m.start && `${fmtDate(m.start)} – ${fmtDate(m.end)}`, `${set} of ${traps.length} locations set`, when].filter(Boolean).join(' · ');
+ $('meta').textContent = [m.village && String(m.village).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()), m.crop, m.start && `${fmtDate(m.start)} – ${fmtDate(m.end)}`, `${set} of ${traps.length} locations set`, when, `from ${DATA.source} (sheet ${DATA.sheet || 'Traps'})`].filter(Boolean).join(' · ');
  $('succ').textContent = s.succ.toFixed(2) + '%';
  $('succNote').textContent = `trap success · ${s.cap} captured / ${s.ctn} corrected trap-nights`;
  $('split').innerHTML = splitBar(s.c);

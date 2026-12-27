@@ -192,7 +192,7 @@ def build(xlsx, drone, out):
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     img = base64.b64encode(buf.getvalue()).decode()
 
-    data = dict(w=im.width, h=im.height, meta=meta, source=Path(xlsx).name,
+    data = dict(w=im.width, h=im.height, meta=meta, source=Path(xlsx).name, sheet=ws.title,
                 built=dt.date.today().isoformat(), sos=[so for so, _ in blocks if any(
                     n["so"] == so for t in traps for n in t["nights"])], traps=traps, warnings=warn)
     html = (HERE / "template.html").read_text(encoding="utf-8")
@@ -200,7 +200,7 @@ def build(xlsx, drone, out):
     html = html.replace("__MAPIMG__", "data:image/jpeg;base64," + img)
     Path(out).write_text(html, encoding="utf-8")
     tn = sum(len(t["nights"]) for t in traps)
-    print(f"{xlsx}: {len(rows)} traps in sheet, {tn} trap-nights, {len(data['sos'])} nights -> {out}")
+    print(f"{xlsx} [sheet {ws.title}]: {len(rows)} traps in sheet, {tn} trap-nights, {len(data['sos'])} nights -> {out}")
     for w in warn:
         print("  warning:", w)
 
