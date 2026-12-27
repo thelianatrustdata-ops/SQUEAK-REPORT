@@ -6,31 +6,25 @@
 <title>Rodent Population Assessment</title>
 <meta name="claude:search" content="A scientific session report for a rodent live-trapping study, laid out like a journal figure set. It maps every trap location over a drone image of the field, coloured by nightly outcome (capture, bait taken without capture, door triggered empty, no interaction), and reports trapping effort, trap success and activity indices with 95% confidence intervals, outcome composition per night, population structure tables and methods. Also called a trapping session summary, small-mammal survey report or capture-mark-recapture dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#14171a);--ink:light-dark(#17202a,#e9ecef);--mute:light-dark(#5f6670,#a0a8b1);
 --rule:light-dark(#e3e6ea,#2b3036);--soft:light-dark(#f5f6f8,#1c2024);--grid:light-dark(#eceef1,#252a30);
---navy:#10263b;--accent:#00a383;--cap:#00a383;--bait:#e8692a;--trig:#2f6fd6;--sign:#c2185b;--none:light-dark(#d5d9de,#59616a);--ants:#8c8c8c}
+--accent:#00a383;--cap:#00a383;--bait:#e8692a;--trig:#2f6fd6;--sign:#c2185b;--none:light-dark(#d5d9de,#59616a);--ants:#8c8c8c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-h1,h2{font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums tabular-nums}
+h1,h2{font-family:"Source Serif 4",Cambria,"Iowan Old Style",Georgia,serif;font-weight:600;line-height:1.08;margin:0;font-variant-numeric:lining-nums}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{background:var(--navy);color:#fff;padding:34px 0 26px}
-header .sub{color:#b8c7d6}
-header .summary{color:#e6edf3}
-header .idx{border-top-color:#ffffff59}
-header .idx div{border-bottom-color:#ffffff22}
-header .idx dt,header .idx small{color:#9fb4c8}
-header .idx dd{color:#fff}
+header{padding:36px 0 0}
 h1{font-size:clamp(32px,4.4vw,48px)}
 .sub{margin:10px 0 0;font-size:17px;color:var(--mute)}
 .summary{margin:18px 0 0;font-size:17px;max-width:75ch}
 .idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:24px;border-top:2px solid var(--ink);margin:24px 0 0}
 .idx div{padding:14px 0 16px;border-bottom:1px solid var(--rule)}
 .idx dt{font-size:14px;color:var(--mute)}
-.idx dd{margin:2px 0 0;font:600 30px/1.1 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.idx dd{margin:2px 0 0;font:600 30px/1.1 "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 .idx small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 nav.toc{display:flex;gap:4px 20px;flex-wrap:wrap;padding-block:12px;font-size:14px;overflow-x:auto}
 nav.toc a{color:var(--mute);text-decoration:none;padding:6px 0;flex:none}
@@ -38,7 +32,6 @@ nav.toc a:hover{color:var(--ink);text-decoration:underline}
 @media(min-width:900px){nav.toc{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--rule)}}
 html{scroll-padding-top:56px}
 section{padding:38px 0 6px}
-section h2::before{content:"";display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:10px;vertical-align:.12em;border-radius:2px}
 h2{font-size:clamp(22px,2.4vw,28px)}
 .lede{color:var(--mute);margin:6px 0 16px;max-width:75ch}
 figure{margin:0}
@@ -46,19 +39,19 @@ figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
 figcaption b{color:var(--ink);font-weight:600}
 .controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 12px}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-.seg button{font:600 14px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
+.seg button{font:600 14px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ctl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 label.tog{display:flex;gap:7px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
-label.tog input{width:18px;height:18px;accent-color:var(--navy)}
+label.tog input{width:18px;height:18px;accent-color:var(--ink)}
 button:focus-visible,label.tog:focus-within,.mk:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 @media(max-width:940px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 .map{position:relative;background:#101214;overflow:hidden;touch-action:none;user-select:none;border-radius:4px}
 .map svg{display:block;width:100%;height:auto;cursor:grab}
 .map svg.drag{cursor:grabbing}
-.map text{font:600 11px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#000000c0;pointer-events:none}
+.map text{font:600 11px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#000000c0;pointer-events:none}
 .mk{cursor:pointer;outline:none}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0006}
 .zoom button{width:40px;height:40px;border:0;background:#fffffff0;color:#1a1d21;font-size:20px;cursor:pointer}
@@ -67,7 +60,7 @@ button:focus-visible,label.tog:focus-within,.mk:focus-visible,a:focus-visible{ou
 .scale{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:#000000a0;padding:3px 8px;border-radius:3px;pointer-events:none}
 .tip{position:fixed;pointer-events:none;background:light-dark(#1a1d21,#f5f6f8);color:light-dark(#fff,#1a1d21);font-size:13px;padding:7px 10px;border-radius:4px;max-width:260px;display:none;line-height:1.45;z-index:20;box-shadow:0 2px 8px #0003}
 aside{display:grid;gap:18px}
-.key h3,.rec h3{font:600 15px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0 0 8px}
+.key h3,.rec h3{font:600 15px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0 0 8px}
 .key ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .key li{display:flex;gap:9px;align-items:center}
 .key em{margin-left:auto;font-style:normal;color:var(--mute)}
@@ -84,12 +77,13 @@ aside{display:grid;gap:18px}
 .tag.none{background:var(--none);color:var(--ink)}
 .chart{width:100%}
 .chart svg{display:block;width:100%;overflow:visible}
-.chart text{font:12px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:var(--ink)}
+.chart text{font:12px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;fill:var(--ink)}
 .chart .ax{font-size:13px}
 .chart .pl{font-size:14px}
 .chart .sub{font-size:11px;fill:var(--mute)}
-.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 40px}
-.multi h3{font:600 15px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0}
+.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+@media(max-width:760px){.multi{grid-template-columns:minmax(0,1fr)}}
+.multi h3{font:600 15px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0}
 .multi p{font-size:13px;color:var(--mute);margin:0 0 4px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 table.t caption{text-align:left;font-size:14px;color:var(--mute);padding-bottom:8px;caption-side:top}
@@ -108,7 +102,7 @@ table.t tfoot td{border-top:1px solid var(--ink);font-weight:600;border-bottom:0
 .methods dt{font-weight:600;margin-top:10px}
 .methods dd{margin:2px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--rule);margin-top:34px;padding:16px 0 34px;font-size:13px;color:var(--mute)}
-.recbtn{font:600 14px "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:2px}
+.recbtn{font:600 14px "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}
  .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}table.t.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}table.t.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}table.t.stack td:empty{display:none}}
 </style>
@@ -320,7 +314,7 @@ function trapTip(t){
  return `<b>${esc(t.id)}</b>` + (ns.some(Boolean) ? ns.map((n,j) => `<br>${soName(active()[j])}: ${n ? esc(OUT[n.out].long) + (n.rodent ? ', droppings' : '') : 'not set'}`).join('') : '<br>Not set in this session');
 }
 function drawMarks(){
- const k = ppx(), R = 7.5*k, act = active();
+ const k = ppx(), R = 7.5*k, act = active(), placed = [];
  $('marks').innerHTML = traps.map((t,i) => {
   const ns = act.map(so => t.nights.find(n => n.so === so)), set = ns.filter(Boolean), sel = state.sel === t.id;
   let b;
@@ -331,7 +325,13 @@ function drawMarks(){
     + ns.map((_,j) => `<line x1="${t.x}" y1="${t.y}" x2="${t.x+R*Math.sin(j*st)}" y2="${t.y-R*Math.cos(j*st)}" stroke="#1a1d2160" stroke-width="${.7*k}"/>`).join(''); }
   if (set.length) b += `<circle cx="${t.x}" cy="${t.y}" r="${R}" fill="none" stroke="${sel ? '#fff' : '#1a1d21'}" stroke-width="${(sel ? 3 : 1.2)*k}"/>`;
   if (state.rings && state.layer !== 'rodent' && set.some(n => n.rodent)) b += `<circle cx="${t.x}" cy="${t.y}" r="${R+3.2*k}" fill="none" stroke="var(--sign)" stroke-width="${2.6*k}"/>`;
-  const lab = state.ids ? `<text x="${t.x+R+3.5*k}" y="${t.y+3.8*k}" style="font-size:${11*k}px;stroke-width:${2.6*k}px">${esc(t.id.slice(2))}</text>` : '';
+  let lab = '';
+  if (state.ids) { const fs = 11*k, lw = fs*1.9, lh = fs*1.05, g = R + 3.5*k;
+   // candidate boxes: right, left, above, below; pick the first clear of other markers and earlier labels
+   const cand = [[t.x+g, t.y+fs*.35, 'start', t.x+g, t.y-lh/2], [t.x-g, t.y+fs*.35, 'end', t.x-g-lw, t.y-lh/2], [t.x, t.y-g, 'middle', t.x-lw/2, t.y-g-lh], [t.x, t.y+g+fs*.8, 'middle', t.x-lw/2, t.y+g]];
+   const clear = c => traps.every((o,j) => j === i || o.x < c[3]-R || o.x > c[3]+lw+R || o.y < c[4]-R || o.y > c[4]+lh+R) && placed.every(q => q[0] > c[3]+lw || q[0]+lw < c[3] || q[1] > c[4]+lh || q[1]+lh < c[4]);
+   const c = cand.find(clear) || cand[0]; placed.push([c[3], c[4]]);
+   lab = `<text x="${c[0]}" y="${c[1]}" text-anchor="${c[2]}" style="font-size:${fs}px;stroke-width:${2.6*k}px">${esc(t.id.slice(2))}</text>`; }
   return `<g class="mk" data-i="${i}" tabindex="0" role="button" data-tip="${esc(trapTip(t))}" aria-label="${esc(t.id)}"><circle cx="${t.x}" cy="${t.y}" r="${Math.max(R+4*k, 13*k)}" fill="transparent"/>${b}${lab}</g>`;
  }).join('');
 }
@@ -384,9 +384,9 @@ function frame(o){   // o: W,H,m,{xs:[{x,label,sub}]}, ymax, ylab, xlab, letter,
  return {y, svg: axis + yticks + xticks + titles};
 }
 function errPlot(el, o){   // o: pts [{label, sub, w:[p,lo,hi], tip, dim}], colour, ylab, xlab, letter, title, h
- const W = Math.max(el.clientWidth || 300, 240), H = o.h || 240, m = {l:54, r:10, t:24, b: o.pts.some(p=>p.sub) ? 52 : 40};
- const band = (W - m.l - m.r) / o.pts.length, xs = o.pts.map((p,i) => ({x: m.l + band*(i+.5), label: p.label, sub: p.sub}));
- const ymax = niceMax(Math.max(...o.pts.map(p => p.w[2]*100), 1) * 1.08);
+ const W = Math.max(el.clientWidth || 300, 240), H = o.h || 240, band = (W - 64) / o.pts.length, subs = band >= 38 && o.pts.some(p=>p.sub), m = {l:54, r:10, t:24, b: subs ? 52 : 40};
+ const xs = o.pts.map((p,i) => ({x: m.l + band*(i+.5), label: p.label, sub: subs ? p.sub : ''}));
+ const hi = Math.max(...o.pts.map(p => p.w[2]*100), 1), ymax = hi > 50 ? 100 : niceMax(hi * 1.08);
  const f = frame({W,H,m,xs,ymax,ylab:o.ylab,xlab:o.xlab,letter:o.letter,title:o.title}), cap = Math.min(10, band*.3);
  const marks = o.pts.map((p,i) => { const x = xs[i].x, [c,lo,hi] = p.w.map(v => f.y(v*100));
   return `<g opacity="${p.dim ? .3 : 1}" data-tip="${esc(p.tip)}"><rect x="${x-band/2}" y="${m.t}" width="${band}" height="${H-m.t-m.b}" fill="transparent"/>
@@ -476,7 +476,7 @@ function drawLines(){
  };
  if (!charts.some(c => c[0] === el)) { chart(el, draw); ro.observe(el); }
  draw();
- $('cap5').innerHTML = `<b>Figure 4.</b> Percentage of trap-nights with any interaction (capture, bait taken or door triggered) by bund line, ${state.so === 'all' ? 'all nights pooled' : soName(state.so)}. Points are estimates; error bars are Wilson 95% confidence intervals; n = trap-nights per line.`;
+ $('cap5').innerHTML = `<b>Figure 4.</b> Percentage of trap-nights with any interaction (capture, bait taken or door triggered) by bund line, ${state.so === 'all' ? 'all nights pooled' : soName(state.so)}. Points are estimates; error bars are Wilson 95% confidence intervals. Trap-nights per line: ${(() => { const by = {}; traps.forEach(t => (by[t.line] ??= []).push(...nightsOf(t))); return Object.entries(by).filter(([,ns]) => ns.length).sort((a,b) => a[0].localeCompare(b[0])).map(([k,ns]) => k + ' ' + ns.length).join(', '); })()}.`;
 }
 function drawRecords(){
  const rows = traps.map(t => ({t, ns: nightsOf(t)})).filter(r => r.ns.some(n => n.out !== 'none' || n.rodent || n.flag));
