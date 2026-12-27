@@ -174,6 +174,8 @@ def build(xlsx, drone, out):
             night = dict(so=so, setup=day(g("setup")), check=day(g("check")), trap=g("trap"),
                          bait=g("bait"), moon=num(g("moon")), trig=yes(g("trig")),
                          eaten=yes(g("eaten")), n=n, species=g("species"),
+                         ind=g("ind"), pit=g("pit"), age=g("age"), wt=num(g("wt")),
+                         hbl=num(g("hbl")), tl=num(g("tl")),
                          rem=str(g("rem") or "").strip(), **signs(g("rem")))
             if n and not night["species"]:
                 warn.append(f"{tid} SO{so:02d}: capture without species code")
@@ -192,6 +194,7 @@ def build(xlsx, drone, out):
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     img = base64.b64encode(buf.getvalue()).decode()
 
+    meta["array"] = (re.findall(r"TA\d+", Path(xlsx).name) or ["TA001"])[0]
     data = dict(w=im.width, h=im.height, meta=meta, source=Path(xlsx).name, sheet=ws.title,
                 built=dt.date.today().isoformat(), sos=[so for so, _ in blocks if any(
                     n["so"] == so for t in traps for n in t["nights"])], traps=traps, warnings=warn)
